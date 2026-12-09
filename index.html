@@ -1137,6 +1137,18 @@ body[data-motion="none"] .avatar.talk .eq span{height:12px}
  .menu button{padding:13px 6px}
  .opts:not(.col1) button{font-size:36px;padding:10px 4px}
 }
+/* Robô junto à atividade, sem cobrir as respostas */
+.lesson-companion{display:none}
+@media (max-width:600px){
+ .lesson-companion:not([hidden]){position:sticky;top:var(--companion-top,70px);z-index:11;display:flex;align-items:center;gap:10px;min-height:76px;margin:8px 0;padding:4px 10px;border:1.5px solid var(--line);border-radius:16px;background:var(--surface);box-shadow:var(--shadow-sm)}
+ .lesson-companion .avatar{width:44px;min-width:44px;height:66px;aspect-ratio:auto;border-radius:12px;padding:2px;cursor:default;box-shadow:none}
+ .lesson-companion .avatar-inner{border-radius:10px}
+ .lesson-companion .pose{padding:1px 0 0;filter:none}
+ .lesson-companion .avatar-badge,.lesson-companion .eq{display:none}
+ .companion-text{font-size:.82rem;line-height:1.25;color:var(--ink);overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3}
+ html{scroll-padding-top:var(--companion-scroll,150px)}
+}
+@media (max-width:600px) and (max-height:450px){.lesson-companion:not([hidden]){min-height:54px}.lesson-companion .avatar{width:32px;min-width:32px;height:48px}.companion-text{-webkit-line-clamp:2}}
 </style>
 </head>
 <body data-motion="full">
@@ -1245,6 +1257,7 @@ body[data-motion="none"] .avatar.talk .eq span{height:12px}
 </div>
 <div class="bar" id="barw" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden><i id="bar"></i></div>
 
+<div class="lesson-companion" id="lessonCompanion" hidden aria-hidden="true"><span class="companion-text" id="companionText"></span></div>
 <div id="view"></div>
 
 <div class="foot-meta"><span id="footInfo"></span><span id="doneSummary"></span></div>
@@ -1270,6 +1283,17 @@ var $=function(s){return document.querySelector(s)};
 var stageEl=$("#stage"),avatarWrap=$("#avatarWrap"),robot=$("#robot"),moodBadge=$("#moodBadge"),bub=$("#bub"),view=$("#view");
 var lbar=$("#lbar"),lname=$("#lname"),stepsEl=$("#steps"),barw=$("#barw"),barEl=$("#bar");
 var footInfo=$("#footInfo"),doneSummary=$("#doneSummary"),qAudio=$("#qAudio");
+/* A mesma expressão do robô, espelhada junto das atividades no celular. */
+var companion=$("#lessonCompanion"),companionText=$("#companionText");
+var companionRobot=robot.cloneNode(true);
+companionRobot.removeAttribute("id");companionRobot.removeAttribute("role");companionRobot.removeAttribute("tabindex");companionRobot.removeAttribute("aria-label");
+companionRobot.querySelectorAll("[id]").forEach(function(el){el.removeAttribute("id")});
+var companionCanvas=companionRobot.querySelector("canvas");if(companionCanvas)companionCanvas.remove();
+companion.insertBefore(companionRobot,companionText);
+function sizeCompanion(){var h=document.querySelector(".topbar").getBoundingClientRect().height;document.documentElement.style.setProperty("--companion-top",(h+12)+"px");document.documentElement.style.setProperty("--companion-scroll",(h+100)+"px")}
+window.addEventListener("resize",sizeCompanion);
+if(window.ResizeObserver)new ResizeObserver(sizeCompanion).observe(document.querySelector(".topbar"));
+sizeCompanion();
 
 /* Embedded Offline Sound Effects (WAV Base64) */
 var SFX_WAV={
@@ -1443,6 +1467,7 @@ function syncPose(){
   pose="think";badge="🤔";
  }
  robot.dataset.pose=pose;
+ companionRobot.dataset.pose=pose;companionRobot.classList.toggle("talk",isTalking);
  if(stageEl)stageEl.dataset.mood=pose;
  moodBadge.textContent=badge;
 }
@@ -1752,7 +1777,7 @@ function say(text,rate){
  });
 }
 
-function talk(msg){bub.textContent=msg}
+function talk(msg){bub.textContent=msg;companionText.textContent=msg}
 function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
 
@@ -1773,11 +1798,11 @@ function setProgress(pct){
  barw.setAttribute("aria-valuenow",String(clamped));
 }
 function hideLessonChrome(){
- lbar.hidden=true;barw.hidden=true;
+ lbar.hidden=true;barw.hidden=true;companion.hidden=true;
  stepsEl.textContent="";lname.textContent="";
 }
 function showLessonChrome(title){
- lbar.hidden=false;barw.hidden=false;
+ lbar.hidden=false;barw.hidden=false;companion.hidden=false;
  lname.textContent=title;
 }
 
