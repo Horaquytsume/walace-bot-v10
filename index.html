@@ -1140,15 +1140,15 @@ body[data-motion="none"] .avatar.talk .eq span{height:12px}
 /* Robô junto à atividade, sem cobrir as respostas */
 .lesson-companion{display:none}
 @media (max-width:600px){
- .lesson-companion:not([hidden]){position:sticky;top:var(--companion-top,70px);z-index:11;display:flex;align-items:center;gap:10px;min-height:76px;margin:8px 0;padding:4px 10px;border:1.5px solid var(--line);border-radius:16px;background:var(--surface);box-shadow:var(--shadow-sm)}
- .lesson-companion .avatar{width:44px;min-width:44px;height:66px;aspect-ratio:auto;border-radius:12px;padding:2px;cursor:default;box-shadow:none}
+ .lesson-companion:not([hidden]){position:sticky;top:var(--companion-top,70px);z-index:11;display:flex;align-items:center;gap:10px;min-height:154px;margin:8px 0;padding:4px 10px;border:1.5px solid var(--line);border-radius:16px;background:var(--surface);box-shadow:var(--shadow-sm)}
+ .lesson-companion .avatar{width:96px;min-width:96px;height:144px;aspect-ratio:auto;border-radius:12px;padding:2px;cursor:default;box-shadow:none}
  .lesson-companion .avatar-inner{border-radius:10px}
  .lesson-companion .pose{padding:1px 0 0;filter:none}
  .lesson-companion .avatar-badge,.lesson-companion .eq{display:none}
  .companion-text{font-size:.82rem;line-height:1.25;color:var(--ink);overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3}
  html{scroll-padding-top:var(--companion-scroll,150px)}
 }
-@media (max-width:600px) and (max-height:450px){.lesson-companion:not([hidden]){min-height:54px}.lesson-companion .avatar{width:32px;min-width:32px;height:48px}.companion-text{-webkit-line-clamp:2}}
+@media (max-width:600px) and (max-height:450px){.lesson-companion:not([hidden]){min-height:106px}.lesson-companion .avatar{width:64px;min-width:64px;height:96px}.companion-text{-webkit-line-clamp:2}}
 /* Compacta o palco inicial no celular sem esconder o cabeçalho nem seus controles. */
 .stage-toggle{display:none}
 .lesson-section[hidden], .lesson-section .menu button[hidden]{display:none!important}
@@ -1157,7 +1157,7 @@ body[data-motion="none"] .avatar.talk .eq span{height:12px}
  .stage-toggle{display:block;align-self:flex-end;min-height:44px;padding:7px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
  .stage.stage-collapsed{gap:0;padding:6px 8px}
  .stage.stage-collapsed>:not(#stageToggle){display:none}
- .stage .avatar{width:min(104px,30vw);border-radius:20px}
+ .stage .avatar{width:min(212px,54vw);border-radius:20px}
  .stage .avatar-inner{border-radius:16px}
  .stage .bubble{min-height:48px;padding:9px 12px}
  .calm-btn,.icon-btn,.lesson-back,.pills button,.ficha-btns button{min-height:44px}
@@ -1309,9 +1309,9 @@ companionRobot.removeAttribute("id");companionRobot.removeAttribute("role");comp
 companionRobot.querySelectorAll("[id]").forEach(function(el){el.removeAttribute("id")});
 var companionCanvas=companionRobot.querySelector("canvas");if(companionCanvas)companionCanvas.remove();
 companion.insertBefore(companionRobot,companionText);
-function sizeCompanion(){var h=document.querySelector(".topbar").getBoundingClientRect().height;document.documentElement.style.setProperty("--companion-top",(h+12)+"px");document.documentElement.style.setProperty("--companion-scroll",(h+100)+"px")}
+function sizeCompanion(){var h=document.querySelector(".topbar").getBoundingClientRect().height;var ch=companion.getBoundingClientRect().height;document.documentElement.style.setProperty("--companion-top",(h+12)+"px");document.documentElement.style.setProperty("--companion-scroll",(h+ch+24)+"px")}
 window.addEventListener("resize",sizeCompanion);
-if(window.ResizeObserver)new ResizeObserver(sizeCompanion).observe(document.querySelector(".topbar"));
+if(window.ResizeObserver){var companionSizer=new ResizeObserver(sizeCompanion);companionSizer.observe(document.querySelector(".topbar"));companionSizer.observe(companion)}
 sizeCompanion();
 
 /* Embedded Offline Sound Effects (WAV Base64) */
