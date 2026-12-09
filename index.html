@@ -1112,6 +1112,31 @@ body[data-motion="none"] .avatar.talk .eq span{height:12px}
 .topbar::before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(90deg,rgba(5,15,33,.78),rgba(5,15,33,.40) 56%,rgba(5,15,33,.55));pointer-events:none;z-index:1}
 .topbar > .brand,.topbar > .row{position:relative;z-index:2}
 .topbar .brand h1,.topbar .brand-sub{color:#fff;text-shadow:0 1px 4px #000}
+
+/* Layout para telas pequenas: controles acessíveis e sem corte lateral. */
+@media (max-width: 600px){
+ .menu{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .menu button{min-width:0;overflow-wrap:anywhere}
+ .menu button > span{max-width:100%}
+ .tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .tabs button{min-width:0}
+ .opts{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .opts.col1{grid-template-columns:minmax(0,1fr)}
+ .opts button{min-width:0}
+}
+@media (max-width:400px){
+ main{padding-left:12px;padding-right:12px}
+ .topbar{padding:8px;gap:4px}
+ .topbar .brand h1{font-size:.91em}
+ .topbar .row{flex-wrap:nowrap;gap:4px}
+ .topbar .star-pill{padding:6px;font-size:.82em}
+ .topbar button.calm-btn{padding:7px 6px;font-size:.82em}
+ .topbar button.icon-btn{padding:7px 8px}
+ body:not(.big):not(.easy) .tabs button{font-size:.86em;padding:8px 3px;white-space:nowrap}
+ .menu{gap:8px}
+ .menu button{padding:13px 6px}
+ .opts:not(.col1) button{font-size:36px;padding:10px 4px}
+}
 </style>
 </head>
 <body data-motion="full">
