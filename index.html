@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Walace Bot v10 — Professor de Inglês Interativo</title>
-<meta name="description" content="Robô virtual interativo com o rosto do Walace que ensina inglês com 39 lições, 598 fichas (30 com fonética IPA), 406 áudios offline, efeitos sonoros e reação mão na cabeça.">
+<meta name="description" content="Robô virtual interativo com o rosto do Walace que ensina inglês com 39 lições, 598 fichas (38 com fonética IPA), 406 áudios offline, efeitos sonoros e reação mão na cabeça.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{
@@ -1066,7 +1066,7 @@ body[data-motion="none"] .avatar.talk .eq span{height:12px}
  width:100%;
 }
 .q-pill{
- min-height:36px;
+ min-height:44px;
  padding:5px 11px;
  border-radius:99px;
  font-size:.80em;
@@ -1149,6 +1149,23 @@ body[data-motion="none"] .avatar.talk .eq span{height:12px}
  html{scroll-padding-top:var(--companion-scroll,150px)}
 }
 @media (max-width:600px) and (max-height:450px){.lesson-companion:not([hidden]){min-height:54px}.lesson-companion .avatar{width:32px;min-width:32px;height:48px}.companion-text{-webkit-line-clamp:2}}
+/* Compacta o palco inicial no celular sem esconder o cabeçalho nem seus controles. */
+.stage-toggle{display:none}
+.lesson-section[hidden], .lesson-section .menu button[hidden]{display:none!important}
+@media (max-width:600px){
+ .stage{gap:8px;margin:6px 0 8px;padding:9px 10px 10px}
+ .stage-toggle{display:block;align-self:flex-end;min-height:44px;padding:7px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+ .stage.stage-collapsed{gap:0;padding:6px 8px}
+ .stage.stage-collapsed>:not(#stageToggle){display:none}
+ .stage .avatar{width:min(104px,30vw);border-radius:20px}
+ .stage .avatar-inner{border-radius:16px}
+ .stage .bubble{min-height:48px;padding:9px 12px}
+ .calm-btn,.icon-btn,.lesson-back,.pills button,.ficha-btns button{min-height:44px}
+ button.calm-btn{height:44px!important;min-height:44px!important}
+ button.icon-btn{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;flex:0 0 44px!important}
+ .icon-btn,.ficha-btns button{min-width:44px}
+}
+.sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
 </style>
 </head>
 <body data-motion="full">
@@ -1189,11 +1206,11 @@ body[data-motion="none"] .avatar.talk .eq span{height:12px}
   </div>
   <p id="sts" class="pt" style="margin:8px 0 4px;font-size:.9em"></p>
   <div class="diag-box" id="diagBox">
-   <div class="diag-row"><span>Efeitos offline (WAV):</span><b id="dWav">Embutidos ✅</b></div>
-   <div class="diag-row"><span>Áudios de inglês (MP3):</span><b id="dMp3">406 faixas offline ✅</b></div>
+   <div class="diag-row"><span>Efeitos offline (WAV):</span><b id="dWav">Embutidos · aguardando reprodução</b></div>
+   <div class="diag-row"><span>Áudios de inglês (MP3):</span><b id="dMp3">406 faixas embutidas · aguardando teste</b></div>
    <div class="diag-row"><span>Voz do navegador:</span><b id="dVoice">Verificando…</b></div>
   </div>
-  <p class="pt" style="font-size:.82em;margin:8px 0 0">Dica: se estiver sem internet ou se a voz do celular falhar, o Walace Bot usa automaticamente os 406 áudios MP3 embutidos e os efeitos WAV offline.</p>
+  <p class="pt" style="font-size:.82em;margin:8px 0 0">Os 406 MP3s embutidos são usados quando existe uma faixa correspondente. Para texto sem faixa, o navegador tenta a voz disponível; sem conexão, a fala pode não estar disponível. Os efeitos WAV estão embutidos.</p>
  </div>
 
  <div class="set-group">
@@ -1222,10 +1239,11 @@ body[data-motion="none"] .avatar.talk .eq span{height:12px}
 
 <nav class="tabs" aria-label="Seções do aplicativo">
  <button type="button" id="tLessons" class="on">📚 Lições (39)</button>
- <button type="button" id="tCards">📖 Fichas (568)</button>
+ <button type="button" id="tCards">📖 Fichas (598)</button>
 </nav>
 
 <section class="stage" id="stage" data-mood="idle" aria-label="Professor Walace Bot">
+ <button type="button" id="stageToggle" class="stage-toggle" aria-expanded="true">Recolher palco</button>
  <div class="avatar-wrap" id="avatarWrap">
   <div id="robot" class="avatar" data-pose="idle" role="button" tabindex="0" aria-label="Robô Walace Bot. Toque para ouvir uma saudação">
    <div class="avatar-inner">
@@ -1255,9 +1273,10 @@ body[data-motion="none"] .avatar.talk .eq span{height:12px}
  <span class="lesson-name" id="lname"></span>
  <span class="lesson-step" id="steps"></span>
 </div>
-<div class="bar" id="barw" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden><i id="bar"></i></div>
+<div class="bar" id="barw" role="progressbar" aria-label="Progresso da lição" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden><i id="bar"></i></div>
 
 <div class="lesson-companion" id="lessonCompanion" hidden aria-hidden="true"><span class="companion-text" id="companionText"></span></div>
+<div id="stepAnnouncement" class="sr-only" aria-live="polite" aria-atomic="true"></div>
 <div id="view"></div>
 
 <div class="foot-meta"><span id="footInfo"></span><span id="doneSummary"></span></div>
@@ -1282,7 +1301,7 @@ var $=function(s){return document.querySelector(s)};
 /* Core DOM references declared up front */
 var stageEl=$("#stage"),avatarWrap=$("#avatarWrap"),robot=$("#robot"),moodBadge=$("#moodBadge"),bub=$("#bub"),view=$("#view");
 var lbar=$("#lbar"),lname=$("#lname"),stepsEl=$("#steps"),barw=$("#barw"),barEl=$("#bar");
-var footInfo=$("#footInfo"),doneSummary=$("#doneSummary"),qAudio=$("#qAudio");
+var footInfo=$("#footInfo"),doneSummary=$("#doneSummary"),qAudio=$("#qAudio"),stepAnnouncement=$("#stepAnnouncement");
 /* A mesma expressão do robô, espelhada junto das atividades no celular. */
 var companion=$("#lessonCompanion"),companionText=$("#companionText");
 var companionRobot=robot.cloneNode(true);
@@ -1305,10 +1324,14 @@ var SFX_WAV={
 
 /* Safe configuration & persisted progress */
 var cfg={rate:.8,motion:"full",theme:"auto",easy:false,big:false,voice:true,sfx:true,naturalVoice:true,vname:""};
+var motionExplicit=false;
 var stars=0,doneLessons={};
 try{
  var rawCfg=JSON.parse(localStorage.getItem("robi-cfg")||"{}");
- if(rawCfg&&typeof rawCfg==="object")Object.assign(cfg,rawCfg);
+ if(rawCfg&&typeof rawCfg==="object"){
+  motionExplicit=Object.prototype.hasOwnProperty.call(rawCfg,"motion");
+  Object.assign(cfg,rawCfg);
+ }
  var rNum=+cfg.rate;
  cfg.rate=(isFinite(rNum)&&rNum>=0.5&&rNum<=1)?Math.round(rNum*10)/10:0.8;
  if(["full","soft","none"].indexOf(cfg.motion)<0)cfg.motion="full";
@@ -1330,7 +1353,7 @@ function save(){
   localStorage.setItem("robi-cfg",JSON.stringify(cfg));
   localStorage.setItem("robi-stars",String(stars));
   localStorage.setItem("walace-done",JSON.stringify(doneLessons));
- }catch(e){}
+ }catch(e){resumeWarning()}
 }
 
 /* Embedded Datasets (39 Lessons, 598 Cards, 406 Offline MP3s) */
@@ -1429,7 +1452,7 @@ if(avatarWrap){
    MULTI-POSE GESTURING, HAND-ON-HEAD ERROR & LIP-SYNC ENGINE
    =========================================================== */
 var voice=null,SS=window.speechSynthesis,SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-var AC=null,activeRec=null,startTimer=null,speechToken=0,speechTimers=[],audioUnlocked=false;
+var AC=null,activeRec=null,startTimer=null,speechToken=0,speechTimers=[],audioUnlocked=false,mp3Played=false,sfxPlayed=false,ttsPlayed=false;
 var lastSpoken="Hello! I am Walace Bot.";
 
 function clearSpeechTimers(){
@@ -1444,6 +1467,7 @@ function trackTimer(fn,ms){
 
 var curMood="",isTalking=false,mouthOpen=false,isWaving=false,mouthTimer=null,waveTimer=null;
 var reduceMQ=window.matchMedia?window.matchMedia("(prefers-reduced-motion: reduce)"):null;
+if(!motionExplicit&&reduceMQ&&reduceMQ.matches)cfg.motion="none";
 
 function noAnim(){
  return cfg.motion==="none"||(reduceMQ&&reduceMQ.matches&&cfg.motion!=="full");
@@ -1511,11 +1535,13 @@ function updateDoneSummary(){
 
 function updateDiag(){
  var dVoice=$("#dVoice"),dWav=$("#dWav");
- if(dWav)dWav.textContent=cfg.sfx?(audioUnlocked?"Ativos ✅":"Embutidos (prontos) ✅"):"Desligados";
+ if(dWav)dWav.textContent=!cfg.sfx?"Desligados":sfxPlayed?"Reproduzidos ✅":"Embutidos · aguardando reprodução";
+ var dMp3=$("#dMp3");if(dMp3)dMp3.textContent=mp3Played?"Reprodução confirmada ✅":"406 faixas embutidas · aguardando teste";
  if(dVoice){
-  if(!SS)dVoice.textContent="Indisponível (usando MP3s) ✅";
-  else if(voice)dVoice.textContent=voice.name+" ✅";
-  else dVoice.textContent="Sem voz en-US (usando MP3s) ✅";
+  if(ttsPlayed)dVoice.textContent="Reprodução confirmada ✅";
+  else if(!SS)dVoice.textContent="Indisponível (MP3 disponível quando houver faixa)";
+  else if(voice)dVoice.textContent="Disponível: "+voice.name;
+  else dVoice.textContent="Sem voz en-US (TTS pode variar por aparelho)";
  }
  if(qAudio){
   if(audioUnlocked){
@@ -1578,7 +1604,7 @@ function pick(){
    if(voice&&x.name===voice.name)o.selected=true;
    s.appendChild(o);
   });
-  if(!v.length)s.innerHTML="<option value=''>Usando áudios MP3 embutidos (offline)</option>";
+  if(!v.length)s.innerHTML="<option value=''>Sem voz en-US; MP3 só quando houver faixa</option>";
  }
  updateDiag();
 }
@@ -1592,7 +1618,10 @@ if(SS){
 function sts(m){var e=$("#sts");if(e)e.textContent=m}
 function heard(src){
  audioUnlocked=true;
- sts(src==="mp3"?"Áudio MP3 offline funcionando ✅":"Voz funcionando ✅");
+ if(src==="mp3")mp3Played=true;
+ if(src==="sfx")sfxPlayed=true;
+ if(src==="tts")ttsPlayed=true;
+ sts(src==="mp3"?"Áudio MP3 reproduzido ✅":src==="tts"?"Voz reproduzida ✅":"Efeito sonoro reproduzido ✅");
  updateDiag();
 }
 
@@ -1601,8 +1630,7 @@ function ac(){
   var Ctx=window.AudioContext||window.webkitAudioContext;
   if(Ctx){
    AC=AC||new Ctx();
-   if(AC.state==="suspended")AC.resume().then(function(){audioUnlocked=true;updateDiag()}).catch(function(){});
-   else if(AC.state==="running"){audioUnlocked=true;updateDiag()}
+   if(AC.state==="suspended")AC.resume().catch(function(){})
   }
  }catch(e){}
  return AC;
@@ -1630,9 +1658,8 @@ function playSfx(kind){
   try{
    var a=new Audio(src);
    a.volume=0.8;
+   a.onended=function(){heard("sfx")};
    var p=a.play();
-   audioUnlocked=true;
-   updateDiag();
    if(p&&p.catch)p.catch(function(){playSfxSynth(kind)});
    return;
   }catch(e){}
@@ -1692,13 +1719,32 @@ function playMp3(k,rate,tok,fin,fallback){
   CUR=new Audio("data:audio/mpeg;base64,"+AUD[k]);
   var r=rate||cfg.rate||0.85;
   CUR.playbackRate=Math.max(0.6,Math.min(1.25,r));
-  CUR.onplaying=function(){if(tok!==speechToken)return;heard("mp3");mouth(true)};
-  CUR.onended=fin;
+  CUR.onplaying=function(){if(tok!==speechToken)return;mouth(true)};
+  CUR.onended=function(){if(tok===speechToken){heard("mp3");fin()}};
   CUR.onerror=function(){if(tok===speechToken)fallback()};
   var p=CUR.play();
   if(p&&p.catch)p.catch(function(){if(tok===speechToken)fallback()});
   trackTimer(fin,9000);
  }catch(e){if(tok===speechToken)fallback()}
+}
+
+function isPortugueseText(text){
+ return /[áàâãéêíóôõúç]/i.test(text)||/\b(eu|você|voce|para|por|muito|bem|olá|ola|obrigado|obrigada|tente|ouça|ouca|palavra|vamos|sem|não|nao|uma|que|está|esta|falar|calma)\b/i.test(text);
+}
+function voiceForText(text){
+ if(!SS)return null;
+ var voices=[];try{voices=SS.getVoices()||[]}catch(e){}
+ if(isPortugueseText(text)){
+  return voices.filter(function(v){return /^pt-BR$/i.test(v.lang)})[0]||voices.filter(function(v){return /^pt/i.test(v.lang)})[0]||null;
+ }
+ return voice;
+}
+function sayCard(d,it,rate){
+ var parts=d.speak==="a"?[it[0]]:d.speak==="b"?[it[1]]:[it[0],it[1]];
+ parts=parts.map(function(part){return String(part).replace(/\s*·\s*/g,". ").trim()}).filter(Boolean);
+ var i=0;
+ function next(){if(i>=parts.length)return Promise.resolve();return say(parts[i++],rate).then(next)}
+ return next();
 }
 
 function say(text,rate){
@@ -1745,17 +1791,18 @@ function say(text,rate){
    SS.cancel();
    if(SS.paused)SS.resume();
    var u=new SpeechSynthesisUtterance(cleanText);
-   u.lang=voice?voice.lang:"en-US";
-   if(voice)u.voice=voice;
+   var ptText=isPortugueseText(cleanText),ttsVoice=voiceForText(cleanText);
+   u.lang=ttsVoice?ttsVoice.lang:(ptText?"pt-BR":"en-US");
+   if(ttsVoice)u.voice=ttsVoice;
    u.rate=rate||cfg.rate;u.volume=1;u.pitch=1.02;
    var started=false;
-   u.onstart=function(){if(tok!==speechToken)return;started=true;heard("tts");mouth(true)};
-   u.onend=fin;
+   u.onstart=function(){if(tok!==speechToken)return;started=true;mouth(true)};
+   u.onend=function(){if(tok===speechToken&&!done){heard("tts");fin()}};
    u.onerror=function(){
-    if(tok!==speechToken||started||done)return;
+    if(tok!==speechToken||done)return;
     started=true;
     if(hasAud)playMp3(k,rate,tok,fin,fallbackBeep);
-    else{sts("Usando som suave (sem voz en-US no aparelho).");fallbackBeep()}
+    else{sts("A voz do navegador falhou; tentando som suave.");fallbackBeep()}
    };
    /* Fast 950ms fallback if mobile browser silently stalls speechSynthesis */
    trackTimer(function(){
@@ -1780,6 +1827,24 @@ function say(text,rate){
 function talk(msg){bub.textContent=msg;companionText.textContent=msg}
 function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+function normalizeAnswer(s){
+ return String(s==null?"":s).normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase()
+  .replace(/[’‘`]/g,"'").replace(/[“”]/g,'"').replace(/[‐‑‒–—]/g,"-")
+  .replace(/[^a-z0-9' -]/g," ").replace(/'/g,"").replace(/-/g," ").replace(/\s+/g," ").trim();
+}
+function answerMatches(value,target){
+ var v=normalizeAnswer(value),t=normalizeAnswer(target);
+ if(!v||!t)return false;
+ if(v===t)return true;
+ var raw=String(target||"").trim(),open=raw.lastIndexOf("("),close=raw.lastIndexOf(")");
+ if(open>0&&close===raw.length-1){
+  var prefix=raw.slice(0,open),suffix=raw.slice(open+1,close),base=normalizeAnswer(prefix),ending=normalizeAnswer(suffix);
+  if(v===base||v===base+ending)return true;
+  if(/o$/i.test(prefix)&&/^a$/i.test(suffix)&&v===normalizeAnswer(prefix.slice(0,-1)+"a"))return true;
+ }
+ return false;
+}
+
 
 /* Navigation tabs */
 var activeTab="lessons";
@@ -1812,6 +1877,71 @@ $("#bExitLesson").onclick=function(){
  else menu();
 };
 
+var RESUME_KEY="walace-lesson-resume-v1",resumeWarned=false;
+function resumeWarning(){
+ if(resumeWarned)return;
+ resumeWarned=true;
+ sts("Aviso: não foi possível salvar o progresso da lição neste navegador.");
+}
+function makeResumeRecord(){
+ if(!L||L.isDeckQuiz)return null;
+ var lessonIndex=LESSONS.indexOf(L),sequence=[];
+ if(lessonIndex<0)return null;
+ for(var i=0;i<steps.length;i++){
+  var step=steps[i];
+  if(L.st){
+   var si=L.st.indexOf(step);
+   if(si<0)return null;
+   sequence.push({type:"s",i:si});
+  }else{
+   var wi=L.w.indexOf(step.w);
+   if(wi<0||["l","q","r"].indexOf(step.k)<0)return null;
+   sequence.push({type:step.k,i:wi});
+  }
+ }
+ return {version:1,lesson:lessonIndex,index:n,sequence:sequence};
+}
+function saveResume(){
+ var record=makeResumeRecord();
+ if(!record)return;
+ try{localStorage.setItem(RESUME_KEY,JSON.stringify(record))}catch(e){resumeWarning()}
+}
+function clearResume(){
+ try{localStorage.removeItem(RESUME_KEY)}catch(e){resumeWarning()}
+}
+function readResume(){
+ var raw;
+ try{raw=localStorage.getItem(RESUME_KEY)}catch(e){resumeWarning();return null}
+ if(!raw)return null;
+ try{
+  var r=JSON.parse(raw);
+  if(!r||r.version!==1||!Number.isInteger(r.lesson)||!Number.isInteger(r.index)||!Array.isArray(r.sequence))return null;
+  var lesson=LESSONS[r.lesson];
+  if(!lesson)return null;
+  var expected=lesson.st?lesson.st.length:(lesson.w?lesson.w.length*2+Math.min(4,lesson.w.length):0);
+  if(!expected||r.sequence.length!==expected||r.index<0||r.index>=expected)return null;
+  var rebuilt=[];
+  for(var i=0;i<r.sequence.length;i++){
+   var item=r.sequence[i];
+   if(!item||!Number.isInteger(item.i))return null;
+   if(lesson.st){
+    if(item.type!=="s"||item.i<0||item.i>=lesson.st.length)return null;
+    rebuilt.push(lesson.st[item.i]);
+   }else{
+    if(["l","q","r"].indexOf(item.type)<0||item.i<0||item.i>=lesson.w.length)return null;
+    rebuilt.push({k:item.type,w:lesson.w[item.i]});
+   }
+  }
+  return {lessonIndex:r.lesson,lesson:lesson,index:r.index,steps:rebuilt};
+ }catch(e){return null}
+}
+function resumeLesson(saved){
+ if(!saved)return;
+ stop();L=saved.lesson;steps=saved.steps.slice();n=saved.index;t0=Date.now();warned=false;
+ showLessonChrome(L.e+" "+L.t);setProgress(n/steps.length*100);
+ talk("Continuando: "+L.t+".");show();
+}
+
 function renderSection(title,items){
  var doneCount=items.filter(function(item){return !!doneLessons[item.l.t]}).length;
  var btns=items.map(function(item){
@@ -1835,13 +1965,34 @@ function menu(){
   else if(l.cat==="vocab")vocab.push({l:l,i:i});
   else base.push({l:l,i:i});
  });
- view.innerHTML=
-  renderSection("Gramática, Preposições, Expressões e Sotaque",extra)+
-  renderSection("Vocabulário e Phrasal Verbs",vocab)+
-  renderSection("Lições Essenciais",base);
+ var saved=readResume();
+ var resumeHtml=saved?'<div class="card" style="margin-bottom:14px"><p class="pt">Lição em andamento: <b>'+esc(saved.lesson.t)+'</b> (passo '+(saved.index+1)+'/'+saved.steps.length+').</p><button type="button" class="p" id="bResume">▶ Continuar lição</button></div>':'';
+ view.innerHTML=resumeHtml+'<div class="lib-card"><input id="lessonSearch" class="search-in" type="search" placeholder="🔍 Buscar lição…" aria-label="Buscar lições"><div class="acts"><button type="button" id="bNextPending" class="soft">⏭ Próxima lição pendente</button></div></div>'+
+  '<div class="lesson-section">'+renderSection("Gramática, Preposições, Expressões e Sotaque",extra)+'</div>'+
+  '<div class="lesson-section">'+renderSection("Vocabulário e Phrasal Verbs",vocab)+'</div>'+
+  '<div class="lesson-section">'+renderSection("Lições Essenciais",base)+'</div>';
  view.querySelectorAll(".menu button").forEach(function(b){
   b.onclick=function(){playSfx("click");start(+b.dataset.i)};
  });
+ var lessonSearch=$("#lessonSearch");
+ lessonSearch.oninput=function(){
+  var q=normalizeAnswer(this.value);
+  view.querySelectorAll(".lesson-section").forEach(function(section){
+   var visible=0;
+   section.querySelectorAll(".menu button").forEach(function(b){
+    var match=!q||normalizeAnswer(b.textContent).indexOf(q)>-1;
+    b.hidden=!match;if(match)visible++;
+   });
+   section.hidden=visible===0;
+  });
+ };
+ $("#bNextPending").onclick=function(){
+  var i=LESSONS.findIndex(function(lesson){return !doneLessons[lesson.t]});
+  if(i<0){talk("Todas as lições já foram concluídas. Muito bem!");return}
+  playSfx("click");start(i);
+ };
+
+ if(saved)$("#bResume").onclick=function(){playSfx("click");resumeLesson(saved)};
 }
 
 function start(i){
@@ -1849,7 +2000,7 @@ function start(i){
  L=LESSONS[i];steps=[];
  if(!L)return menu();
  if(L.st){
-  steps=L.st.slice();n=0;if(!t0)t0=Date.now();
+  steps=L.st.slice();n=0;if(!t0)t0=Date.now();saveResume();
   showLessonChrome(L.e+" "+L.t);setProgress(0);
   stepsEl.textContent="Preparando…";
   talk("Vamos começar: "+L.t+". Uma coisa de cada vez, sem pressa.");
@@ -1860,7 +2011,7 @@ function start(i){
  L.w.forEach(function(w){steps.push({k:"l",w:w})});
  shuffle(L.w).forEach(function(w){steps.push({k:"q",w:w})});
  shuffle(L.w).slice(0,4).forEach(function(w){steps.push({k:"r",w:w})});
- n=0;if(!t0)t0=Date.now();
+ n=0;if(!t0)t0=Date.now();saveResume();
  showLessonChrome(L.e+" "+L.t);setProgress(0);
  stepsEl.textContent="Preparando…";
  talk("Vamos aprender: "+L.t+". Primeiro eu mostro as palavras. Depois fazemos um joguinho.");
@@ -1868,7 +2019,23 @@ function start(i){
  startTimer=setTimeout(show,1150);
 }
 
+function announceStep(s){
+ var message="Etapa "+(n+1)+" de "+steps.length+". ";
+ if(s.k==="q")message="Pergunta "+(n+1)+" de "+steps.length+". Qual figura representa "+s.w[0]+"?";
+ else if(s.k==="r")message="Pergunta "+(n+1)+" de "+steps.length+". Qual palavra em inglês representa "+s.w[2]+"?";
+ else if(s.k==="c")message="Pergunta "+(n+1)+" de "+steps.length+". "+String(s.q||"Escolha a resposta").replace(/\(___\)/g,"espaço para resposta")+" "+(s.pt||"");
+ else if(s.k==="w")message="Pergunta "+(n+1)+" de "+steps.length+". Complete escrevendo: "+(s.q||"");
+ else if(s.k==="b")message="Pergunta "+(n+1)+" de "+steps.length+". Forme a frase: "+(s.pt||"");
+ else if(s.k==="l")message="Palavra nova, etapa "+(n+1)+" de "+steps.length+": "+s.w[0]+", "+s.w[1]+".";
+ else if(s.k==="d")message+="Diálogo: "+(s.t||"");
+ else if(s.k==="p")message+=(s.tag||"Conteúdo")+": "+(s.a||"")+" "+(s.b||"");
+ else if(s.k==="g")message+="Regra nova: "+(s.w||"");
+ else if(s.k==="s")message+="Frase em inglês: "+(s.en||"");
+ stepAnnouncement.textContent="";
+ window.setTimeout(function(){stepAnnouncement.textContent=message},30);
+}
 function prog(){
+ saveResume();
  setProgress(n/steps.length*100);
  stepsEl.textContent="Passo "+(Math.min(n+1,steps.length))+"/"+steps.length;
 }
@@ -1882,6 +2049,7 @@ function show(){
   talk("Você estudou bastante! Que tal uma pausa? O botão Calma está lá em cima.");
  }
  var s=steps[n];
+ announceStep(s);
  if(s.k==="l")learn(s.w);
  else if(EX[s.k])EX[s.k](s);
  else quiz(s.w,s.k==="r");
@@ -1935,6 +2103,7 @@ function learn(w){
  '<div class="w" lang="en">'+esc(w[0])+'</div>'+
  '<p class="pt">'+esc(w[1])+'</p>'+
  '<div class="acts"><button type="button" id="bL" class="p">🔊 Ouvir</button><button type="button" id="bS" class="soft">🐢 Devagar</button><button type="button" id="bM">'+(SR?"🎤 Repetir":"✅ Eu repeti")+'</button></div>'+
+ (SR?'<p class="pt" style="font-size:.82em;margin:6px 0">Privacidade: ao tocar no microfone, sua fala pode ser processada pelo navegador ou serviço de reconhecimento. Este site não grava nem salva o áudio. Você pode seguir sem usar o microfone.</p>':'')+
  '<div class="acts"><button type="button" id="bN">Próxima ➜</button></div></div>';
  $("#bL").onclick=function(){mood("");listen(w)};
  $("#bS").onclick=function(){mood("");listen(w,true)};
@@ -1949,10 +2118,11 @@ function repeat(w){
  stop();
  var r=new SR();
  activeRec=r;
+ var recDone=false;
  r.lang="en-US";r.maxAlternatives=3;
  mood("think");talk("Estou ouvindo… pode falar com calma.");
  r.onresult=function(e){
-  activeRec=null;isListening=false;
+  recDone=true;activeRec=null;isListening=false;
   var ok=false;
   for(var i=0;i<e.results[0].length;i++){
    if(e.results[0][i].transcript.toLowerCase().indexOf(w[0].toLowerCase())>-1)ok=true;
@@ -1960,12 +2130,18 @@ function repeat(w){
   if(ok)good("Perfeito! Eu entendi: "+w[0]+".");
   else soft(w);
  };
- r.onerror=function(){
-  activeRec=null;isListening=false;
-  mood("");
-  talk("Não consegui ouvir, e tudo bem. Podemos seguir em frente ou tentar de novo.");
+ r.onerror=function(e){
+  if(recDone)return;
+  recDone=true;activeRec=null;isListening=false;
+  mood("");syncPose();
+  var msg=e&&e.error==="not-allowed"?"O microfone não foi autorizado. Você pode seguir ou tentar de novo nas permissões do navegador.":e&&e.error==="no-speech"?"Não detectei fala desta vez. Tudo bem: tente de novo ou siga em frente.":"O reconhecimento de fala falhou. Você pode seguir ou tentar de novo.";
+  talk(msg);
  };
- try{r.start();isListening=true;syncPose()}catch(e){activeRec=null}
+ r.onend=function(){
+  if(activeRec===r)activeRec=null;
+  if(!recDone){recDone=true;isListening=false;mood("");syncPose();talk("A escuta terminou sem uma resposta. Você pode tentar novamente ou seguir em frente.")}
+ };
+ try{r.start();isListening=true;syncPose()}catch(e){recDone=true;activeRec=null;isListening=false;mood("");syncPose();talk("Não foi possível iniciar o microfone. Você pode seguir em frente ou tentar de novo.")}
 }
 
 function quiz(w,rev){
@@ -2008,7 +2184,7 @@ function quiz(w,rev){
 }
 
 var PT=true;
-function nx(){playSfx("click");n++;show()}
+function nx(){playSfx("click");n++;saveResume();show()}
 function tb(){
  var p=document.querySelectorAll(".tr"),b=$("#bT");
  function f(){p.forEach(function(e){e.hidden=!PT})}
@@ -2062,36 +2238,30 @@ EX.s=function(s){
 };
 EX.c=function(s){
  var wr=0;mood("think");
- view.innerHTML='<div class="card"><span class="tag">Escolha a resposta</span>'+
- '<div class="w" id="qs" style="font-size:1.3em">'+esc(s.q)+'</div>'+
- '<p class="pt tr">'+esc(s.pt)+'</p>'+
- '<div class="opts col1">'+s.o.map(function(o,i){return '<button type="button" data-i="'+i+'">'+esc(o)+'</button>'}).join("")+'</div>'+
- '<div class="acts"><button type="button" id="bT">🌐 Tradução</button><button type="button" id="bN" class="p" hidden>Continuar ➜</button></div></div>';
- tb();
- $("#bN").onclick=nx;
+ view.innerHTML='<div class="card"><span class="tag">Escolha a resposta</span>'+ '<div class="w" id="qs" style="font-size:1.3em">'+esc(s.q)+'</div>'+ '<p class="pt tr">'+esc(s.pt)+'</p>'+ '<div class="opts col1">'+s.o.map(function(o,i){return '<button type="button" data-i="'+i+'">'+esc(o)+'</button>'}).join("")+'</div>'+ '<div class="acts"><button type="button" id="bT">🌐 Tradução</button><button type="button" id="bN" class="p" hidden>Continuar ➜</button></div></div>';
+ tb();$("#bN").onclick=nx;
  var bs=view.querySelectorAll(".opts button");
+ function isCorrect(value){var answers=Array.isArray(s.validAnswers)&&s.validAnswers.length?s.validAnswers:[s.o[s.a]];return answers.some(function(a){return normalizeAnswer(a)===normalizeAnswer(value)})}
  function win(b,revealed){
-  if(s.q.indexOf("___")>-1){$("#qs").textContent=s.q.replace("___",s.o[s.a])}
-  bs.forEach(function(x){if(x!==b)x.classList.add("dim");x.disabled=true});
-  b.classList.add("good");
+  var answers=Array.isArray(s.validAnswers)&&s.validAnswers.length?s.validAnswers:[s.o[s.a]];
+  if(s.q.indexOf("___")>-1)$("#qs").textContent=s.q.replace("___",answers[0]);
+  bs.forEach(function(x){if(isCorrect(s.o[+x.dataset.i]))x.classList.add("good");else x.classList.add("dim");x.disabled=true});
+  if(s._result===undefined)s._result=!revealed&&wr===0;
   $("#bN").hidden=false;
-  if(revealed){
-   oops("Ops! A resposta certa é: "+s.o[s.a]+". Vamos ouvir a pronúncia!");
-  }else{
-   good(wr?"Você conseguiu!":"Isso! Acertou de primeira!");
-  }
-  say(s.sp||s.o[s.a]);
+  if(revealed)oops("Ops! As respostas certas são: "+answers.join(" / ")+". Vamos ouvir a pronúncia!");
+  else good(wr?"Você conseguiu!":"Isso! Acertou de primeira!");
+  say(s.sp||answers[0]);
  }
- bs.forEach(function(b){
-  b.onclick=function(){
-   if(+b.dataset.i===s.a)return win(b,false);
-   wr++;b.classList.add("wrong-pick");b.disabled=true;
-   if(wr>=2){bs.forEach(function(x){if(+x.dataset.i===s.a)win(x,true)});return}
-   oops("Ops! Quase lá! Leia de novo com calma e tente outra vez.");
-  };
- });
+ bs.forEach(function(b){b.onclick=function(){
+  var value=s.o[+b.dataset.i];
+  if(isCorrect(value))return win(b,false);
+  wr++;b.classList.add("wrong-pick");b.disabled=true;
+  if(wr>=2){var correct=Array.prototype.find.call(bs,function(x){return isCorrect(s.o[+x.dataset.i])});if(correct)win(correct,true);return}
+  oops("Ops! Quase lá! Leia de novo com calma e tente outra vez.");
+ }});
  talk("Leia com calma e escolha a melhor opção.");
 };
+
 EX.w=function(s){
  var wr=0,done=false;mood("think");
  view.innerHTML='<div class="card"><span class="tag">Complete escrevendo</span>'+
@@ -2115,10 +2285,9 @@ EX.w=function(s){
  }
  function check(){
   if(done)return;
-  var v=inp.value.trim().toLowerCase().replace(/[.,!?]+$/,"");
-  var target=String(s.a||"").trim().toLowerCase();
-  if(!v)return;
-  if(v===target)return ok(false);
+  var v=inp.value;
+  if(!normalizeAnswer(v))return;
+  if(answerMatches(v,s.a))return ok(false);
   wr++;
   if(wr>=2)return ok(true);
   oops("Ops! Quase lá! Olhe a frase com calma e tente digitar de novo.");
@@ -2217,27 +2386,20 @@ EX.d=function(s){
 };
 
 function end(){
- setProgress(100);
- stepsEl.textContent="Concluída!";
- mood("happy",true);
- playSfx("ok");
- spawnFx("happy");
- if(L&&L.t&&!L.isDeckQuiz){doneLessons[L.t]=true;save();updateDoneSummary()}
- view.innerHTML='<div class="card"><div class="big-e" aria-hidden="true">🎉</div><div class="w">Well done!</div><p class="pt">Muito bem! Você terminou: <b>'+esc(L.t)+'</b>.</p><div class="acts"><button type="button" class="p" id="bH">'+(L.isDeckQuiz?"Voltar às Fichas":"Escolher outra lição")+'</button><button type="button" id="bR" class="soft">↺ Repetir</button></div></div>';
- talk("Parabéns! Você terminou. Descanse um pouquinho se quiser.");
- say("Well done!");
- if(L.isDeckQuiz){
-  var deckId=L.deckId;
-  $("#bH").onclick=function(){renderLibrary()};
-  $("#bR").onclick=function(){startDeckQuiz(deckId)};
- }else{
-  var idx=LESSONS.indexOf(L);
-  $("#bH").onclick=menu;
-  $("#bR").onclick=function(){start(idx)};
+ setProgress(100);stepsEl.textContent="Concluída!";mood("happy",true);playSfx("ok");spawnFx("happy");
+ if(L&&L.t&&!L.isDeckQuiz){doneLessons[L.t]=true;save();clearResume();updateDoneSummary()}
+ var missed=[],quizStats="";
+ if(L.isDeckQuiz&&Array.isArray(L.quizQuestions)){
+  missed=L.quizQuestions.filter(function(q){return q._result!==true});
+  quizStats='<p class="pt">Resultado: <b>'+(L.quizQuestions.length-missed.length)+" de "+L.quizQuestions.length+'</b> sem erros na primeira tentativa.'+(missed.length?' '+missed.length+' para revisar.':'')+'</p>';
  }
+ view.innerHTML='<div class="card"><div class="big-e" aria-hidden="true">🎉</div><div class="w">Well done!</div><p class="pt">Muito bem! Você terminou: <b>'+esc(L.t)+'</b>.</p>'+quizStats+'<div class="acts"><button type="button" class="p" id="bH">'+(L.isDeckQuiz?"Voltar às Fichas":"Escolher outra lição")+'</button><button type="button" id="bR" class="soft">↺ Repetir</button>'+(L.isDeckQuiz&&missed.length&&!L.isReview?'<button type="button" id="bReview" class="soft">↺ Revisar erros ('+missed.length+')</button>':'')+'</div></div>';
+ talk("Parabéns! Você terminou. Descanse um pouquinho se quiser.");say("Well done!");
+ if(L.isDeckQuiz){var deckId=L.deckId;$("#bH").onclick=function(){renderLibrary()};$("#bR").onclick=function(){startDeckQuiz(deckId)};var reviewBtn=$("#bReview");if(reviewBtn)reviewBtn.onclick=function(){startDeckQuiz(deckId,missed,true)}}
+ else{var idx=LESSONS.indexOf(L);$("#bH").onclick=menu;$("#bR").onclick=function(){start(idx)}}
 }
 
-/* Interactive Vocabulary Library (568 Fichas) + Quiz */
+/* Interactive Vocabulary Library (598 Fichas) + Quiz */
 var curDeckIdx=0,libQuery="",libPage=0,PAGE_SIZE=10;
 
 function deckSpoken(d,it){
@@ -2247,74 +2409,38 @@ function deckSpoken(d,it){
  return cleanA+". "+it[1]+".";
 }
 
-function startDeckQuiz(deckId){
- stop();
- var d=DECKS.filter(function(x){return x.id===deckId})[0]||DECKS[0];
- var picked=shuffle(d.items).slice(0,Math.min(8,d.items.length));
- L={t:"Quiz: "+d.title,isDeckQuiz:true,deckId:d.id};
- steps=picked.map(function(item){
-  var seenVals={};
-  seenVals[item[1].toLowerCase()]=true;
-  var uniqueOthers=[];
-  shuffle(d.items).forEach(function(x){
-   var key=x[1].toLowerCase();
-   if(!seenVals[key]&&uniqueOthers.length<2){
-    seenVals[key]=true;
-    uniqueOthers.push(x[1]);
-   }
-  });
-  var opts=shuffle([item[1]].concat(uniqueOthers));
-  return {
-   k:"c",
-   q:d.qprompt+' "'+item[0]+'"? (___)'+(item[3]?' '+item[3]:''),
-   pt:item[2],
-   o:opts,
-   a:opts.indexOf(item[1]),
-   sp:deckSpoken(d,item)
-  };
+function startDeckQuiz(deckId,reviewQuestions,isReview){
+ stop();var d=DECKS.filter(function(x){return x.id===deckId})[0]||DECKS[0];
+ var groups=[],byTerm={};
+ d.items.forEach(function(item){var key=normalizeAnswer(item[0]);if(!byTerm[key]){byTerm[key]={term:item[0],items:[]};groups.push(byTerm[key])}byTerm[key].items.push(item)});
+ var chosen=reviewQuestions?reviewQuestions.slice():shuffle(groups).slice(0,Math.min(8,groups.length));
+ L={t:(isReview?"Revisão: ":"Quiz: ")+d.title,isDeckQuiz:true,deckId:d.id,isReview:!!isReview};
+ steps=chosen.map(function(group){
+  if(reviewQuestions){var copy=Object.assign({},group);delete copy._result;return copy}
+  var answers=group.items.map(function(item){return item[1]}).filter(function(answer,i,all){return all.indexOf(answer)===i});
+  var distractors=[];
+  shuffle(d.items).forEach(function(item){if(answers.indexOf(item[1])<0&&distractors.indexOf(item[1])<0&&distractors.length<Math.max(0,3-answers.length))distractors.push(item[1])});
+  var opts=shuffle(answers.concat(distractors)),item=group.items[0];
+  return {k:"c",q:d.qprompt+' "'+group.term+'"? (___)'+(item[3]?' '+item[3]:''),pt:item[2],o:opts,a:opts.indexOf(answers[0]),validAnswers:answers,sp:deckSpoken(d,item)};
  });
- n=0;if(!t0)t0=Date.now();
- showLessonChrome("🎲 "+L.t);setProgress(0);
- stepsEl.textContent="Preparando…";
- talk("Quiz rápido de "+d.title+"! "+picked.length+" perguntas curtas, sem pressa.");
- mood("happy",true);
- startTimer=setTimeout(show,1000);
+ L.quizQuestions=steps;n=0;if(!t0)t0=Date.now();showLessonChrome("🎲 "+L.t);setProgress(0);stepsEl.textContent="Preparando…";
+ talk((isReview?"Vamos rever ":"Quiz rápido de ")+d.title+"! "+steps.length+" perguntas curtas, sem pressa.");mood("happy",true);startTimer=setTimeout(show,1000);
 }
 
 function renderLibraryResults(){
- var d=DECKS[curDeckIdx];
- var q=libQuery.trim().toLowerCase();
- var filtered=d.items.filter(function(it){
-  if(!q)return true;
-  return (it[0]+" "+it[1]+" "+it[2]+" "+(it[3]||"")).toLowerCase().indexOf(q)>-1;
- });
- var totalPages=Math.max(1,Math.ceil(filtered.length/PAGE_SIZE));
- if(libPage>=totalPages)libPage=totalPages-1;
- if(libPage<0)libPage=0;
- var slice=filtered.slice(libPage*PAGE_SIZE,(libPage+1)*PAGE_SIZE);
-
- var cntEl=$("#libCount");
- if(cntEl)cntEl.textContent=d.emoji+" "+d.title+": "+filtered.length+" fichas";
- footInfo.textContent=d.emoji+" "+d.title+" · página "+(libPage+1)+" de "+totalPages;
-
- var list=slice.length?slice.map(function(it,i){
-  return '<div class="ficha"><div class="ficha-main"><div class="ficha-en" lang="en">'+esc(it[0])+'<span>'+esc(d.sym)+'</span>'+esc(it[1])+'</div>'+(it[3]?'<div class="ficha-ipa" lang="en">'+esc(it[3])+'</div>':'')+'<div class="ficha-pt">'+esc(it[2])+'</div></div>'+
-  '<div class="ficha-btns"><button type="button" class="f-say" data-i="'+i+'" aria-label="Ouvir">🔊</button><button type="button" class="f-slow" data-i="'+i+'" aria-label="Ouvir devagar">🐢</button></div></div>';
- }).join(""):'<div class="card"><p class="pt" style="margin:0">Nenhuma ficha encontrada para "'+esc(libQuery)+'".</p></div>';
-
- var resEl=$("#libResults");
- if(!resEl)return;
- resEl.innerHTML='<div class="ficha-list">'+list+'</div>'+
-  '<div class="pager"><button type="button" id="bPrev"'+(libPage===0?' disabled':'')+'>◀ Anterior</button><span class="pt" style="margin:0;font-weight:700">Página '+(libPage+1)+' de '+totalPages+'</span><button type="button" id="bNext"'+(libPage>=totalPages-1?' disabled':'')+'>Próxima ▶</button></div>';
-
- $("#bPrev").onclick=function(){if(libPage>0){playSfx("click");libPage--;renderLibraryResults()}};
- $("#bNext").onclick=function(){if(libPage<totalPages-1){playSfx("click");libPage++;renderLibraryResults()}};
- resEl.querySelectorAll(".f-say").forEach(function(b){
-  b.onclick=function(){var it=slice[+b.dataset.i];mood("");say(deckSpoken(d,it))};
- });
- resEl.querySelectorAll(".f-slow").forEach(function(b){
-  b.onclick=function(){var it=slice[+b.dataset.i];mood("");say(deckSpoken(d,it),.55)};
- });
+ var d=DECKS[curDeckIdx],q=normalizeAnswer(libQuery),filtered=[];
+ if(q){DECKS.forEach(function(deck){deck.items.forEach(function(it){if(normalizeAnswer(it[0]+" "+it[1]+" "+it[2]+" "+(it[3]||"")).indexOf(q)>-1)filtered.push({deck:deck,item:it})})})}
+ else filtered=d.items.map(function(it){return {deck:d,item:it}});
+ var totalPages=Math.max(1,Math.ceil(filtered.length/PAGE_SIZE));if(libPage>=totalPages)libPage=totalPages-1;if(libPage<0)libPage=0;
+ var slice=filtered.slice(libPage*PAGE_SIZE,(libPage+1)*PAGE_SIZE),cntEl=$("#libCount");
+ if(cntEl)cntEl.textContent=q?"Busca global: "+filtered.length+" fichas":d.emoji+" "+d.title+": "+filtered.length+" fichas";
+ footInfo.textContent=(q?"Busca global":d.emoji+" "+d.title)+" · página "+(libPage+1)+" de "+totalPages;
+ var list=slice.length?slice.map(function(row,i){var deck=row.deck,it=row.item;return '<div class="ficha"><div class="ficha-main">'+(q?'<div class="ficha-pt" style="margin:0 0 4px">'+deck.emoji+' '+esc(deck.title)+'</div>':'')+'<div class="ficha-en" lang="en">'+esc(it[0])+'<span>'+esc(deck.sym)+'</span>'+esc(it[1])+'</div>'+(it[3]?'<div class="ficha-ipa" lang="en">'+esc(it[3])+'</div>':'')+'<div class="ficha-pt">'+esc(it[2])+'</div></div>'+'<div class="ficha-btns"><button type="button" class="f-say" data-i="'+i+'" aria-label="Ouvir">🔊</button><button type="button" class="f-slow" data-i="'+i+'" aria-label="Ouvir devagar">🐢</button></div></div>'}).join(""):'<div class="card"><p class="pt" style="margin:0">Nenhuma ficha encontrada para "'+esc(libQuery)+'".</p></div>';
+ var resEl=$("#libResults");if(!resEl)return;
+ resEl.innerHTML='<div class="ficha-list">'+list+'</div>'+'<div class="pager"><button type="button" id="bPrev"'+(libPage===0?' disabled':'')+'>◀ Anterior</button><span class="pt" style="margin:0;font-weight:700">Página '+(libPage+1)+' de '+totalPages+'</span><button type="button" id="bNext"'+(libPage>=totalPages-1?' disabled':'')+'>Próxima ▶</button></div>';
+ $("#bPrev").onclick=function(){if(libPage>0){playSfx("click");libPage--;renderLibraryResults()}};$("#bNext").onclick=function(){if(libPage<totalPages-1){playSfx("click");libPage++;renderLibraryResults()}};
+ resEl.querySelectorAll(".f-say").forEach(function(b){b.onclick=function(){var row=slice[+b.dataset.i];mood("");sayCard(row.deck,row.item)}});
+ resEl.querySelectorAll(".f-slow").forEach(function(b){b.onclick=function(){var row=slice[+b.dataset.i];mood("");sayCard(row.deck,row.item,.55)}});
 }
 
 function renderLibrary(){
@@ -2327,7 +2453,7 @@ function renderLibrary(){
  }).join("")+'</div>';
 
  view.innerHTML='<div class="lib-card">'+pills+
-  '<input id="libSearch" class="search-in" type="search" placeholder="🔍 Buscar palavra em inglês ou português…" value="'+esc(libQuery)+'" aria-label="Buscar nas fichas">'+
+  '<input id="libSearch" class="search-in" type="search" placeholder="🔍 Buscar em todas as fichas…" value="'+esc(libQuery)+'" aria-label="Buscar em todas as fichas">'+
   '<div class="lib-meta"><span class="lib-count" id="libCount"></span><button type="button" id="bDeckQuiz" class="p" style="min-height:42px;padding:7px 14px;font-size:.9em">🎲 Quiz '+esc(d.title)+'</button></div></div>'+
   '<div id="libResults"></div>';
 
@@ -2351,8 +2477,14 @@ function togglePanel(force){
  if(on)updateDiag();
 }
 $("#bSet").onclick=function(){playSfx("click");togglePanel()};
+$("#stageToggle").onclick=function(){var collapsed=stageEl.classList.toggle("stage-collapsed");this.setAttribute("aria-expanded",String(!collapsed));this.textContent=collapsed?"Mostrar palco":"Recolher palco"};
 $("#sRate").oninput=function(){cfg.rate=+this.value;$("#rateVal").textContent=Number(cfg.rate).toFixed(1)+"x";save()};
-$("#sMot").onchange=function(){cfg.motion=this.value;save();apply()};
+$("#sMot").onchange=function(){motionExplicit=true;cfg.motion=this.value;save();apply()};
+if(reduceMQ){
+ var onSystemMotion=function(e){if(!motionExplicit){cfg.motion=e.matches?"none":"full";apply()}};
+ if(reduceMQ.addEventListener)reduceMQ.addEventListener("change",onSystemMotion);
+ else if(reduceMQ.addListener)reduceMQ.addListener(onSystemMotion);
+}
 $("#sTheme").onchange=function(){cfg.theme=this.value;save();apply()};
 $("#cEasy").onchange=function(){cfg.easy=this.checked;save();apply()};
 $("#cBig").onchange=function(){cfg.big=this.checked;save();apply()};
@@ -2390,7 +2522,7 @@ $("#qAudio").onclick=function(){
  playSfx("ok");
  mood("happy",true);
  spawnFx("happy");
- talk("Áudio ativado e verificado! Toque em qualquer lição ou ficha para ouvir.");
+ talk("Testando o áudio. Toque em qualquer lição ou ficha para ouvir.");
  say("Hello!");
  updateDiag();
 };
@@ -2407,7 +2539,7 @@ $("#bRst").onclick=function(){
   return;
  }
  clearTimeout(resetTimer);resetArmed=false;
- stars=0;doneLessons={};save();apply();
+ stars=0;doneLessons={};save();clearResume();apply();
  btn.textContent="🗑️ Zerar estrelas e progresso";
  if(!L&&activeTab==="lessons")menu();
 };
